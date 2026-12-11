@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>X 爆款图卡生成器 · X Viral Card Studio</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #111827;
+    --panel-2: #182235;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", "PingFang SC", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 15, 25, 0.92);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 18px; color: #fff;
+  }
+  .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .header-links {
+    display: flex; align-items: center; gap: 12px; font-size: 13px;
+  }
+  .header-links a {
+    color: var(--muted); text-decoration: none; padding: 6px 12px;
+    border-radius: 8px; border: 1px solid var(--border); transition: 0.15s;
+  }
+  .header-links a:hover { color: #fff; border-color: var(--accent); }
+
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    min-height: 0;
+  }
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sec-label {
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .preset-row, .theme-grid, .ratio-row {
+    display: grid; gap: 8px;
+  }
+  .preset-row { grid-template-columns: repeat(3, 1fr); }
+  .theme-grid { grid-template-columns: repeat(2, 1fr); }
+  .ratio-row { grid-template-columns: repeat(3, 1fr); }
+
+  .chip-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 12px; font-weight: 700;
+    cursor: pointer; text-align: center;
+    transition: 0.15s;
+  }
+  .chip-btn:hover { border-color: rgba(56, 189, 248, 0.5); }
+  .chip-btn.active {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.16);
+    color: #fff;
+  }
+
+  .theme-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: 0.15s;
+  }
+  .theme-btn.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+  .swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+
+  input[type="text"], input[type="number"], textarea {
+    width: 100%;
+    background: #070b14;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; line-height: 1.55; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-radius: 10px; background: var(--panel-2);
+    font-size: 13px;
+  }
+
+  .btn-primary {
+    width: 100%; padding: 13px 16px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #2563eb, #0284c7);
+    color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    transition: 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn-secondary {
+    width: 100%; padding: 11px 14px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  .preview-area {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    overflow-y: auto;
+    background:
+      radial-gradient(600px 600px at 50% 0%, rgba(56, 189, 248, 0.08), transparent 65%),
+      var(--bg);
+  }
+  .page-tabs {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .page-tab {
+    padding: 7px 16px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--panel);
+    color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .page-tab.active {
+    background: var(--accent); color: #06101d; border-color: var(--accent);
+  }
+
+  .canvas-shell {
+    background: #04070d;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    max-width: 100%;
+  }
+  #previewCanvas {
+    display: block;
+    max-height: 74vh;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+  }
+  .preview-hint {
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-logo">X</div>
+    <div>
+      <h1>X 爆款图卡生成器 · X Viral Card Studio</h1>
+      <p>零依赖 · 纯本地渲染 · 一键导出 1080×1440 高清清单 / 干货图卡（适用于 X / 小红书）</p>
+    </div>
+  </div>
+  <div class="header-links">
+    <a href="https://x.com/Dawang6696" target="_blank" rel="noopener">作者 @Dawang6696</a>
+    <a href="https://github.com/dawang6696-png/x-viral-card-studio" target="_blank" rel="noopener">GitHub 开源免费</a>
+  </div>
+</header>
+
+<main>
+  <aside class="sidebar">
+    <div>
+      <div class="sec-label"><span>1. 快速套用爆款模板</span></div>
+      <div class="preset-row">
+        <button class="chip-btn active" data-preset="100w">20条搞钱清单</button>
+        <button class="chip-btn" data-preset="ai">10条AI提效库</button>
+        <button class="chip-btn" data-preset="quote">暴击金句卡</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>2. 选择视觉风格</span></div>
+      <div class="theme-grid">
+        <button class="theme-btn active" data-theme="paper">
+          <span class="swatch" style="background:#F4EFE6"></span>暖米白纸质风
+        </button>
+        <button class="theme-btn" data-theme="brutal">
+          <span class="swatch" style="background:#E63946"></span>红白黑杂志风
+        </button>
+        <button class="theme-btn" data-theme="cyber">
+          <span class="swatch" style="background:#00E5FF"></span>深空钛黑极光
+        </button>
+        <button class="theme-btn" data-theme="mono">
+          <span class="swatch" style="background:#18181B"></span>极简黑白苹果
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>3. 画布比例</span></div>
+      <div class="ratio-row">
+        <button class="chip-btn active" data-ratio="3:4">3:4 竖图 (1080×1440)</button>
+        <button class="chip-btn" data-ratio="1:1">1:1 方图 (1080×1080)</button>
+        <button class="chip-btn" data-ratio="16:9">16:9 横图 (1600×900)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>4. 封面主标题（支持换行）</span></div>
+      <textarea id="titleInput" rows="2"></textarea>
+    </div>
+
+    <div>
+      <div class="sec-label">
+        <span>5. 正文清单（每行一条，支持 **加粗**）</span>
+        <span id="lineCount" style="color:#38bdf8"></span>
+      </div>
+      <textarea id="bodyInput" rows="10"></textarea>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="sec-label"><span>底部署名水印</span></div>
+        <input id="authorInput" type="text" value="@Dawang6696" />
+      </div>
+      <div>
+        <div class="sec-label"><span>每页条数（自动分页）</span></div>
+        <input id="perPageInput" type="number" min="1" max="15" value="10" />
+      </div>
+    </div>
+
+    <label class="toggle-row">
+      <span>自动添加 01、02、编号</span>
+      <input id="autoNumToggle" type="checkbox" checked />
+    </label>
+
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+      <button class="btn-primary" id="exportAllBtn">⚡ 一键导出全部高清 PNG</button>
+      <button class="btn-secondary" id="exportCurrentBtn">下载当前页 PNG</button>
+    </div>
+  </aside>
+
+  <section class="preview-area">
+    <div class="page-tabs" id="pageTabs"></div>
+    <div class="canvas-shell">
+      <canvas id="previewCanvas" width="1080" height="1440"></canvas>
+    </div>
+    <div class="preview-hint" id="previewHint">实时高清画布预览 · 所有渲染 100% 在本地浏览器完成，不上传任何隐私数据</div>
+  </section>
+</main>
+
+<script>
+const PRESETS = {
+  "100w": {
+    theme: "paper",
+    ratio: "3:4",
+    perPage: 10,
+    autoNum: true,
+    title: "存款不到100万\n请直接照做",
+    body: [
+      "把工资之外**零收入**的状态打破，哪怕副业第一个月只赚 **500 块**，也要先跑通第一单。",
+      "删掉收藏夹里吃灰的 **99% 干货**，只留 **2 个**你每天真会打开的 AI 工具。",
+      "远离所有上来先收你 **2999 学费**的暴富课，开源社区和免费文档里早就写透了。",
+      "把每天刷短视频的 **1 小时**，换成用 **Claude / Gemini** 拆解同行爆款和写内容。",
+      "死磕一个**公域账号（X / 小红书 / 抖音）**，手里有流量入口，卖什么都能起飞。",
+      "没卖出第一单之前，**严禁**花半个月折腾 Logo、搭官网、研究注册公司。",
+      "把重复干了 **3 遍以上**的苦力活，直接丢给 **AI Agent** 写成自动化脚本。",
+      "先攒够 **6 个月兜底生活费**再谈裸辞，手里有粮，做选择才不会变形。",
+      "戒掉「等准备好了再开始」，先发出一坨 **60 分的烂东西**，边挨骂边改。",
+      "每天只盯一个**能直接见现金流**的动作，其他宏大计划全是自我感动。",
+      "买工具、充 **Token** 别抠门，能花 **100 块**买回 10 小时时间，闭眼付。",
+      "逛 **GitHub** 找现成开源项目，普通人别从零造轮子，把信息差做成服务就能收钱。",
+      "建一个自己的**本地笔记/素材库**，把踩过的坑全写下来，以后全是复利资产。",
+      "凡是让你**先囤货、先拉人头、画半年大饼**的副业合伙，直接拉黑别犹豫。",
+      "练好**用大白话讲清一个痛点**，全网最值钱的能力是让陌生人愿意为你停 3 秒。",
+      "强迫自己**每周复盘 1 次**：哪条内容最涨粉、哪件事最浪费时间，立刻砍掉无用功。",
+      "远离**高杠杆炒币、乱买理财、超前消费**，100 万以内，守住本金比翻倍重要十倍。",
+      "每周**运动 3 次 + 12 点前睡觉**，单干之后，身体就是你唯一的印钞机。",
+      "赚到第一笔副业钱先存下 **50%**，别刚赚几千块就急着换手机、搞消费升级。",
+      "选定 **1 个垂直方向**死磕 90 天，别今天追短剧、明天追带货，换来换去永远在新手村。"
+    ].join("\n")
+  },
+  "ai": {
+    theme: "cyber",
+    ratio: "3:4",
+    perPage: 5,
+    autoNum: true,
+    title: "2026 普通人必装\n10 个开源 AI 神器",
+    body: [
+      "**Open WebUI**：本地最强开源 ChatGPT 界面，接上本地模型或 API 省掉 20 美元月费。",
+      "**ComfyUI**：消费级显卡就能跑的 AI 绘图/视频节点引擎，0 积分无限出图。",
+      "**Dify**：可视化拖拽搭建 AI 工作流与知识库，不会代码也能搓出自动化工具。",
+      "**RAGFlow**：专治复杂 PDF、财报与扫描件，精准拆解表格不胡说八道。",
+      "**context-mode**：给 Claude Code / Codex 砍掉 **99% 垃圾上下文**，狂省 Token 账单。",
+      "**Activepieces**：开源 Zapier 平替，自带 400+ MCP 服务，把社媒邮件串成流水线。",
+      "**OpenHands**：开源全自动 AI 程序员，自己改代码、跑终端、修报错。",
+      "**AnythingLLM**：把合同、PDF 和笔记喂给本地桌面 AI，敏感资料绝不传云端。",
+      "**LangBot**：把 DeepSeek / Claude 直接塞进企业微信、飞书、钉钉群里干活。",
+      "**Magnitude**：显卡不够用？它把大模型摊到 GPU + 内存 + SSD 协同硬跑。"
+    ].join("\n")
+  },
+  "quote": {
+    theme: "brutal",
+    ratio: "3:4",
+    perPage: 4,
+    autoNum: false,
+    title: "为什么 90% 的人\n副业死在第一个月？",
+    body: [
+      "根本不是没时间、没资源，更不是不够努力。",
+      "而是还没卖出第一单，就先花 **20 天折腾 Logo、搭官网、买一堆录播课**。",
+      "结果折腾完一上线，压根没人掏钱，心态瞬间崩掉直接放弃。",
+      "**正确的顺序永远反过来**：先拿最粗糙的图文或表格去收第一笔钱，有人真付钱了，再把门面补漂亮。"
+    ].join("\n")
+  }
+};
+
+const THEMES = {
+  paper: {
+    bgTop: "#F6F1E7", bgBot: "#EFE8DC",
+    glow: "rgba(214, 198, 174, 0.28)",
+    title: "#141210", text: "#2B2723", strong: "#0D0C0A",
+    accent: "#141210", muted: "#8A8175", divider: "rgba(26, 24, 21, 0.14)",
+    cardBorder: null, gridColor: null
+  },
+  brutal: {
+    bgTop: "#F4F0E8", bgBot: "#F4F0E8",
+    glow: null,
+    title: "#121212", text: "#22211F", strong: "#E63946",
+    accent: "#E63946", muted: "#55524C", divider: "#121212",
+    cardBorder: "#121212", gridColor: "rgba(18, 18, 18, 0.05)"
+  },
+  cyber: {
+    bgTop: "#070A10", bgBot: "#0A101D",
+    glow: "rgba(0, 229, 255, 0.13)",
+    title: "#FFFFFF", text: "#C7D5E8", strong: "#00E5FF",
+    accent: "#FFB020", muted: "#7589A6", divider: "rgba(0, 229, 255, 0.22)",
+    cardBorder: "rgba(0, 229, 255, 0.35)", gridColor: "rgba(0, 229, 255, 0.045)"
+  },
+  mono: {
+    bgTop: "#FFFFFF", bgBot: "#F8FAFC",
+    glow: null,
+    title: "#09090B", text: "#27272A", strong: "#09090B",
+    accent: "#18181B", muted: "#71717A", divider: "rgba(9, 9, 11, 0.12)",
+    cardBorder: null, gridColor: null
+  }
+};
+
+const RATIOS = {
+  "3:4": { w: 1080, h: 1440 },
+  "1:1": { w: 1080, h: 1080 },
+  "16:9": { w: 1600, h: 900 }
+};
+
+let state = {
+  theme: "paper",
+  ratio: "3:4",
+  page: 0
+};
+
+const titleInput = document.getElementById("titleInput");
+const bodyInput = document.getElementById("bodyInput");
+const authorInput = document.getElementById("authorInput");
+const perPageInput = document.getElementById("perPageInput");
+const autoNumToggle = document.getElementById("autoNumToggle");
+const lineCountEl = document.getElementById("lineCount");
+const pageTabsEl = document.getElementById("pageTabs");
+const canvas = document.getElementById("previewCanvas");
+const ctx = canvas.getContext("2d");
+
+const FONT_FAMILY = '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif';
+
+function parseBoldRuns(text) {
+  const runs = [];
+  const regex = /\*\*(.+?)\*\*/g;
+  let last = 0, m;
+  while ((m = regex.exec(text)) !== null) {
+    if (m.index > last) runs.push({ text: text.slice(last, m.index), bold: false });
+    runs.push({ text: m[1], bold: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) runs.push({ text: text.slice(last), bold: false });
+  return runs;
+}
+
+function layoutRuns(ctx, runs, maxWidth, fontSize) {
+  const lines = [];
+  let curLine = [];
+  let curW = 0;
+
+  for (const run of runs) {
+    ctx.font = `${run.bold ? 900 : 400} ${fontSize}px ${FONT_FAMILY}`;
+    for (const ch of Array.from(run.text)) {
+      const cw = ctx.measureText(ch).width;
+      if (curW + cw > maxWidth && curLine.length > 0) {
+        lines.push(curLine);
+        curLine = [];
+        curW = 0;
+      }
+      const prev = curLine[curLine.length - 1];
+      if (prev && prev.bold === run.bold) {
+        prev.text += ch;
+      } else {
+        curLine.push({ text: ch, bold: run.bold });
+      }
+      curW += cw;
+    }
+  }
+  if (curLine.length > 0) lines.push(curLine);
+  return lines;
+}
+
+function getPages() {
+  const rawLines = bodyInput.value
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  lineCountEl.textContent = `共 ${rawLines.length} 条`;
+
+  const perPage = Math.max(1, Math.min(15, Number(perPageInput.value) || 10));
+  const pages = [];
+  for (let i = 0; i < rawLines.length; i += perPage) {
+    pages.push({
+      startIdx: i,
+      items: rawLines.slice(i, i + perPage)
+    });
+  }
+  if (pages.length === 0) pages.push({ startIdx: 0, items: ["在这里输入你的正文内容..."] });
+  return pages;
+}
+
+function drawCard(targetCanvas, pageIndex, pages) {
+  const t = THEMES[state.theme];
+  const { w, h } = RATIOS[state.ratio];
+  targetCanvas.width = w;
+  targetCanvas.height = h;
+  const c = targetCanvas.getContext("2d");
+
+  // Background gradient
+  const grad = c.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, t.bgTop);
+  grad.addColorStop(1, t.bgBot);
+  c.fillStyle = grad;
+  c.fillRect(0, 0, w, h);
+
+  // Subtle ambient glow
+  if (t.glow) {
+    const rg = c.createRadialGradient(w * 0.85, h * 0.1, 20, w * 0.85, h * 0.1, Math.max(w, h) * 0.6);
+    rg.addColorStop(0, t.glow);
+    rg.addColorStop(1, "transparent");
+    c.fillStyle = rg;
+    c.fillRect(0, 0, w, h);
+  }
+
+  // Optional architectural grid
+  if (t.gridColor) {
+    c.strokeStyle = t.gridColor;
+    c.lineWidth = 1;
+    const step = 64;
+    for (let x = 0; x < w; x += step) {
+      c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+    }
+    for (let y = 0; y < h; y += step) {
+      c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
+    }
+  }
+
+  const padX = state.ratio === "16:9" ? 96 : 76;
+  const padTop = state.ratio === "16:9" ? 60 : 66;
+  const padBot = 54;
+  const contentW = w - padX * 2;
+
+  // Brutalist top masthead bar
+  let y = padTop;
+  if (state.theme === "brutal") {
+    c.fillStyle = "#121212";
+    c.fillRect(padX, y, contentW, 6);
+    c.fillStyle = "#E63946";
+    c.fillRect(padX, y + 16, 16, 16);
+    c.fillStyle = "#121212";
+    c.font = `900 22px ${FONT_FAMILY}`;
+    c.textBaseline = "top";
+    c.fillText("EDITORIAL CHECKLIST", padX + 28, y + 12);
+    c.fillRect(padX, y + 46, contentW, 2);
+    y += 74;
+  } else if (state.theme === "cyber") {
+    c.fillStyle = "#00E5FF";
+    c.beginPath();
+    c.arc(padX + 8, y + 12, 7, 0, Math.PI * 2);
+    c.fill();
+    c.font = `800 21px Consolas, ${FONT_FAMILY}`;
+    c.textBaseline = "top";
+    c.fillText("X VIRAL CARD STUDIO · LIVE", padX + 26, y + 2);
+    c.fillStyle = "rgba(0, 229, 255, 0.25)";
+    c.fillRect(padX, y + 36, contentW, 1.5);
+    y += 64;
+  }
+
+  // Title on Page 1
+  const isFirst = pageIndex === 0;
+  const titleLines = isFirst
+    ? titleInput.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)
+    : [];
+
+  if (titleLines.length > 0) {
+    const titleSize = state.ratio === "16:9" ? 58 : (state.ratio === "1:1" ? 64 : 74);
+    const titleLH = titleSize * 1.18;
+    c.font = `900 ${titleSize}px ${FONT_FAMILY}`;
+    c.fillStyle = t.title;
+    c.textBaseline = "top";
+    for (const tl of titleLines) {
+      c.fillText(tl, padX, y, contentW);
+      y += titleLH;
+    }
+    y += state.ratio === "16:9" ? 22 : 30;
+  }
+
+  // Reserve footer space
+  const footerH = 66;
+  const availH = h - padBot - footerH - y;
+  const pageObj = pages[pageIndex];
+  const autoNum = autoNumToggle.checked;
+
+  // Auto-fit font size so items NEVER overflow!
+  let fontSize = state.ratio === "16:9" ? 28 : (isFirst ? 30 : 32);
+  if (pageObj.items.length <= 5) fontSize = Math.min(38, fontSize + 6);
+  let measured = [];
+  let gap = 20;
+
+  while (fontSize >= 18) {
+    gap = Math.max(12, Math.round(fontSize * 0.62));
+    const lh = fontSize * 1.44;
+    measured = pageObj.items.map((raw, idx) => {
+      const prefix = autoNum ? `${String(pageObj.startIdx + idx + 1).padStart(2, "0")}、` : "";
+      const runs = prefix
+        ? [{ text: prefix, bold: true }, ...parseBoldRuns(raw)]
+        : parseBoldRuns(raw);
+      const lines = layoutRuns(c, runs, contentW, fontSize);
+      return { lines, height: lines.length * lh };
+    });
+    const totalH = measured.reduce((a, b) => a + b.height, 0) + gap * Math.max(0, measured.length - 1);
+    if (totalH <= availH) break;
+    fontSize -= 1;
+  }
+
+  const lh = fontSize * 1.44;
+  const totalBlockH = measured.reduce((a, b) => a + b.height, 0) + gap * Math.max(0, measured.length - 1);
+  // Vertically center items slightly in remaining space when sparse
+  let curY = y + Math.max(0, (availH - totalBlockH) * 0.35);
+
+  c.textBaseline = "top";
+  for (const item of measured) {
+    for (const line of item.lines) {
+      let curX = padX;
+      for (const seg of line) {
+        c.font = `${seg.bold ? 900 : 400} ${fontSize}px ${FONT_FAMILY}`;
+        c.fillStyle = seg.bold ? t.strong : t.text;
+        c.fillText(seg.text, curX, curY);
+        curX += c.measureText(seg.text).width;
+      }
+      curY += lh;
+    }
+    curY += gap;
+  }
+
+  // Footer divider + branding
+  const fy = h - padBot - 38;
+  c.fillStyle = t.divider;
+  c.fillRect(padX, fy - 18, contentW, state.theme === "brutal" ? 2.5 : 1);
+
+  c.font = `700 22px ${FONT_FAMILY}`;
+  c.fillStyle = t.muted;
+  c.textBaseline = "top";
+  const author = authorInput.value.trim() || "@Dawang6696";
+  c.fillText(author, padX, fy);
+
+  const pageStr = pages.length > 1
+    ? (pageIndex < pages.length - 1
+        ? `${String(pageIndex + 1).padStart(2, "0")} / ${String(pages.length).padStart(2, "0")} · 右滑看更多 →`
+        : `${String(pageIndex + 1).padStart(2, "0")} / ${String(pages.length).padStart(2, "0")} · 建议收藏照做`)
+    : "建议收藏照做";
+  const pw = c.measureText(pageStr).width;
+  c.fillText(pageStr, w - padX - pw, fy);
+}
+
+function renderAll() {
+  const pages = getPages();
+  if (state.page >= pages.length) state.page = 0;
+
+  pageTabsEl.innerHTML = "";
+  pages.forEach((_, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "page-tab" + (idx === state.page ? " active" : "");
+    btn.textContent = `第 ${idx + 1} 张`;
+    btn.addEventListener("click", () => {
+      state.page = idx;
+      renderAll();
+    });
+    pageTabsEl.appendChild(btn);
+  });
+
+  drawCard(canvas, state.page, pages);
+  const { w, h } = RATIOS[state.ratio];
+  document.getElementById("previewHint").textContent =
+    `当前预览第 ${state.page + 1}/${pages.length} 张 · 导出分辨率 ${w}×${h} PNG · 100% 本地浏览器渲染`;
+}
+
+function downloadCanvas(targetCanvas, filename) {
+  const link = document.createElement("a");
+  link.download = filename;
+  link.href = targetCanvas.toDataURL("image/png");
+  link.click();
+}
+
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  state.theme = p.theme;
+  state.ratio = p.ratio;
+  state.page = 0;
+  titleInput.value = p.title;
+  bodyInput.value = p.body;
+  perPageInput.value = p.perPage;
+  autoNumToggle.checked = p.autoNum;
+
+  document.querySelectorAll("[data-theme]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.theme === state.theme)
+  );
+  document.querySelectorAll("[data-ratio]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.ratio === state.ratio)
+  );
+  renderAll();
+}
+
+document.querySelectorAll("[data-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-preset]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    applyPreset(btn.dataset.preset);
+  });
+});
+
+document.querySelectorAll("[data-theme]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.theme = btn.dataset.theme;
+    document.querySelectorAll("[data-theme]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderAll();
+  });
+});
+
+document.querySelectorAll("[data-ratio]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.ratio = btn.dataset.ratio;
+    document.querySelectorAll("[data-ratio]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderAll();
+  });
+});
+
+[titleInput, bodyInput, authorInput, perPageInput, autoNumToggle].forEach((el) => {
+  el.addEventListener("input", renderAll);
+  el.addEventListener("change", renderAll);
+});
+
+document.getElementById("exportCurrentBtn").addEventListener("click", () => {
+  const pages = getPages();
+  drawCard(canvas, state.page, pages);
+  downloadCanvas(canvas, `x-card-page-${state.page + 1}.png`);
+});
+
+document.getElementById("exportAllBtn").addEventListener("click", async () => {
+  const pages = getPages();
+  const off = document.createElement("canvas");
+  for (let i = 0; i < pages.length; i++) {
+    drawCard(off, i, pages);
+    downloadCanvas(off, `x-card-page-${i + 1}.png`);
+    await new Promise((r) => setTimeout(r, 260));
+  }
+});
+
+applyPreset("100w");
+</script>
+</body>
+</html>
